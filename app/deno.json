@@ -1,0 +1,30 @@
+{
+  "tasks": {
+    "dev": "deno run -A scripts/dev.ts",
+    "build": "deno run -A scripts/build.ts"
+  },
+  "imports": {
+    "esbuild": "npm:esbuild@^0.25.12",
+    "@luca/esbuild-deno-loader": "jsr:@luca/esbuild-deno-loader@^0.11.1",
+    "react": "npm:react@^19.2.5",
+    "react/jsx-runtime": "npm:react@^19.2.5/jsx-runtime",
+    "react-dom": "npm:react-dom@^19.2.5",
+    "react-dom/client": "npm:react-dom@^19.2.5/client",
+    "react-leaflet": "npm:react-leaflet@^5",
+    "leaflet": "npm:leaflet@^1.9.4",
+    "@types/leaflet": "npm:@types/leaflet@^1.9.21",
+    "@geoman-io/leaflet-geoman-free": "npm:@geoman-io/leaflet-geoman-free@^2.19.3",
+    "pocketbase": "npm:pocketbase@^0.26.8"
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "jsxImportSourceTypes": "npm:@types/react@^19",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext",
+      "deno.ns"
+    ]
+  }
+}

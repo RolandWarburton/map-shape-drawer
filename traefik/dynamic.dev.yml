@@ -1,0 +1,26 @@
+http:
+  routers:
+    pocketbase:
+      entryPoints:
+        - web
+      rule: "PathPrefix(`/api/`) || PathPrefix(`/_/`)"
+      service: pocketbase
+      priority: 10
+
+    frontend:
+      entryPoints:
+        - web
+      rule: "PathPrefix(`/`)"
+      service: frontend
+      priority: 1
+
+  services:
+    pocketbase:
+      loadBalancer:
+        servers:
+          - url: "http://pocketbase:8090"
+
+    frontend:
+      loadBalancer:
+        servers:
+          - url: "http://frontend:5173"

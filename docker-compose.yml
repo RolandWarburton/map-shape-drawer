@@ -1,0 +1,28 @@
+services:
+  traefik:
+    container_name: map-shape-drawer-traefik
+    image: traefik:v3.3
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+
+  frontend:
+    container_name: map-shape-drawer-frontend
+    build: ./app
+    restart: unless-stopped
+
+  pocketbase:
+    container_name: map-shape-drawer-pocketbase
+    image: ghcr.io/muchobien/pocketbase:latest
+    environment:
+      - GOOGLE_API_KEY=${API_KEY}
+    volumes:
+      - map_shape_drawer_pocketbase_data:/pb_data
+      - ./pocketbase/hooks:/pb_hooks
+
+volumes:
+  map_shape_drawer_pocketbase_data:
+    external: true

@@ -1,0 +1,19 @@
+services:
+  traefik:
+    volumes:
+      - ./traefik/dynamic.dev.yml:/etc/traefik/dynamic.yml:ro
+
+  frontend:
+    build:
+      context: ./app
+      target: dev
+    volumes:
+      - ./app:/app
+      - frontend_dist:/app/dist
+      - deno_cache:/deno_cache
+    environment:
+      - DENO_DIR=/deno_cache
+
+volumes:
+  frontend_dist:
+  deno_cache:
