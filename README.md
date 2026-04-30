@@ -1,5 +1,7 @@
 # Map Shape Drawer
 
+![Map Shape Drawer](assets/hero.png)
+
 ## Setup
 
 Add your Google Maps API key in `.env`:
