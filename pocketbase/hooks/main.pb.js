@@ -1,6 +1,13 @@
 onBootstrap((e) => {
     e.next();
 
+    const superusers = $app.findCollectionByNameOrId("_superusers");
+    if (superusers.authToken.duration !== 604800) {
+        superusers.authToken.duration = 604800;
+        $app.save(superusers);
+        console.log("_superusers auth token duration set to 7 days");
+    }
+
     let collection;
     try {
         collection = $app.findCollectionByNameOrId("shapes");
