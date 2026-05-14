@@ -14,6 +14,15 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!pb.authStore.isValid) return;
+
+    pb.collection("_superusers").authRefresh().catch(() => {
+      pb.authStore.clear();
+      setAuthed(false);
+    });
+  }, []);
+
+  useEffect(() => {
     if (!authed) return;
 
     fetch("/api/maps-session", {
