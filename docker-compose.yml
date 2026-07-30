@@ -1,18 +1,20 @@
 services:
-  traefik:
-    container_name: map-shape-drawer-traefik
-    image: traefik:v3.3
-    ports:
-      - "80:80"
-      - "8080:8080"
-    volumes:
-      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
-      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
-
   frontend:
     container_name: map-shape-drawer-frontend
     build: ./app
+    networks:
+      - services
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.map-shape-drawer.rule=Host(`map-shape-drawer.wirecrop.net`)"
+      - "traefik.http.routers.map-shape-drawer.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.map-shape-drawer.priority=1"
+      - "traefik.http.services.map-shape-drawer.loadbalancer.server.port=80"
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
 
   pocketbase:
     container_name: map-shape-drawer-pocketbase
@@ -22,7 +24,31 @@ services:
     volumes:
       - map_shape_drawer_pocketbase_data:/pb_data
       - ./pocketbase/hooks:/pb_hooks
+    networks:
+      - services
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # main.pb.js saves collections on bootstrap before the server accepts traffic.
+      start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.map-shape-drawer-pb.rule=Host(`map-shape-drawer.wirecrop.net`) && (PathPrefix(`/api/`) || PathPrefix(`/_/`))"
+      - "traefik.http.routers.map-shape-drawer-pb.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.map-shape-drawer-pb.priority=10"
+      - "traefik.http.services.map-shape-drawer-pb.loadbalancer.server.port=8090"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
 
 volumes:
   map_shape_drawer_pocketbase_data:
+    external: true
+
+networks:
+  services:
     external: true

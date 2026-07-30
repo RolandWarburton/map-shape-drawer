@@ -1,7 +1,19 @@
 services:
   traefik:
+    container_name: map-shape-drawer-traefik
+    image: traefik:v3.3
+    ports:
+      - "8080:80"
+      - "8081:8080" # dashboard
     volumes:
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
       - ./traefik/dynamic.dev.yml:/etc/traefik/dynamic.yml:ro
+    networks:
+      - services
+
+  pocketbase:
+    healthcheck:
+      test: ["NONE"]
 
   frontend:
     build:

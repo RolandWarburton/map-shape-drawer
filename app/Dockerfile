@@ -16,3 +16,5 @@ RUN deno task build
 
 FROM nginx:alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD wget -q --spider http://localhost/ || exit 1
